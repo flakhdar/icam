@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Lifecycle Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            color: rgba(255,255,255,0.95);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .overview {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+        }
+        
+        .overview-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .phases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .phase-card {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid;
+        }
+        
+        .phase-enrollment { border-left-color: #667eea; }
+        .phase-recovery { border-left-color: #ffc107; }
+        .phase-authentication { border-left-color: #28a745; }
+        .phase-revocation { border-left-color: #dc3545; }
+        
+        .phase-icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+        
+        .phase-name {
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .phase-count {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .lifecycle-section {
+            margin-bottom: 50px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .section-header:hover {
+            transform: translateX(5px);
+        }
+        
+        .section-enrollment { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .section-recovery { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .section-authentication { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .section-revocation { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        .section-icon {
+            font-size: 2.5em;
+        }
+        
+        .section-title {
+            flex: 1;
+        }
+        
+        .section-name {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+        
+        .section-desc {
+            color: rgba(255,255,255,0.9);
+            font-size: 1em;
+        }
+        
+        .toggle-icon {
+            font-size: 1.5em;
+            color: white;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .use-cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .use-case-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .use-case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .uc-enrollment { border-left-color: #667eea; }
+        .uc-recovery { border-left-color: #ffc107; }
+        .uc-authentication { border-left-color: #28a745; }
+        .uc-revocation { border-left-color: #dc3545; }
+        
+        .uc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .uc-number {
+            font-size: 0.85em;
+            font-weight: 700;
+            padding: 5px 12px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 15px;
+            color: #333;
+        }
+        
+        .uc-title {
+            flex: 1;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            margin-left: 15px;
+        }
+        
+        .uc-actors {
+            margin: 15px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .actors-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+        
+        .actor-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e9ecef;
+            border-radius: 12px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85em;
+            color: #495057;
+        }
+        
+        .uc-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #dee2e6;
+        }
+        
+        .uc-details.expanded {
+            display: block;
+        }
+        
+        .detail-section {
+            margin-bottom: 15px;
+        }
+        
+        .detail-label {
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .detail-content {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .flow-step {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .flow-step::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: 700;
+        }
+        
+        .exception-item, .alternate-item {
+            padding: 8px 12px;
+            background: white;
+            border-left: 3px solid;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .exception-item {
+            border-left-color: #dc3545;
+        }
+        
+        .alternate-item {
+            border-left-color: #17a2b8;
+        }
+        
+        .expand-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .expand-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+        
+        .section-content {
+            max-height: 5000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .section-content.collapsed {
+            max-height: 0;
+        }
+        
+        @media (max-width: 1200px) {
+            .use-cases {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 MFA Lifecycle Map</h1>
+        
+        
+        <div class="main-content">
+            <div class="overview">
+                <div class="overview-title">MFA Lifecycle Phases</div>
+                <div class="phases">
+                    <div class="phase-card phase-enrollment">
+                        <div class="phase-icon">📝</div>
+                        <div class="phase-name">Enrollment</div>
+                        <div class="phase-count">3 Use Cases</div>
+                    </div>
+                    <div class="phase-card phase-recovery">
+                        <div class="phase-icon">🔧</div>
+                        <div class="phase-name">Recovery</div>
+                        <div class="phase-count">3 Use Cases</div>
+                    </div>
+                    <div class="phase-card phase-authentication">
+                        <div class="phase-icon">🔑</div>
+                        <div class="phase-name">Authentication</div>
+                        <div class="phase-count">4 Use Cases</div>
+                    </div>
+                    <div class="phase-card phase-revocation">
+                        <div class="phase-icon">🚫</div>
+                        <div class="phase-name">Revocation</div>
+                        <div class="phase-count">1 Use Case</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ENROLLMENT SECTION -->
+            <div class="lifecycle-section">
+                <div class="section-header section-enrollment" onclick="toggleSection('enrollment')">
+                    <div class="section-icon">📝</div>
+                    <div class="section-title">
+                        <div class="section-name">Enrollment Phase</div>
+                        <div class="section-desc">Initial and additional factor registration</div>
+                    </div>
+                    <div class="toggle-icon" id="toggle-enrollment">▼</div>
+                </div>
+                
+                <div class="section-content" id="content-enrollment">
+                    <div class="use-cases">
+                        <!-- UC-1 -->
+                        <div class="use-case-card uc-enrollment" onclick="toggleDetails('uc1')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-1</div>
+                                <div class="uc-title">Enroll Second Factor for User</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">MFA Admin</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc1">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        User authenticated with first factor; identity proofing completed.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User requests second-factor enrollment</div>
+                                        <div class="flow-step">System validates proofing and eligibility</div>
+                                        <div class="flow-step">System prompts registration (e.g., FIDO2 key touch, app QR)</div>
+                                        <div class="flow-step">User completes challenge; system binds credentials to account</div>
+                                        <div class="flow-step">Confirmation shown; helpdesk receives audit event</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Identity proofing fails → route to in-person validation</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Network failure</div>
+                                        <div class="exception-item">Token not recognized</div>
+                                        <div class="exception-item">Attestation model unsupported</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-2 -->
+                        <div class="use-case-card uc-enrollment" onclick="toggleDetails('uc2')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-2</div>
+                                <div class="uc-title">Enroll Additional Second Factor</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">MFA Admin</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc2">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        User already has a valid second factor.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User initiates additional factor enrollment</div>
+                                        <div class="flow-step">System requires existing factors to authorize add-on</div>
+                                        <div class="flow-step">User registers new factor; broker updates credential set</div>
+                                        <div class="flow-step">System confirms and stores metadata (vendor/model)</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Existing factor unavailable → defer or use admin-assisted path</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Duplicate device detected</div>
+                                        <div class="exception-item">Policy blocks exceeding max factors</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-5 -->
+                        <div class="use-case-card uc-enrollment" onclick="toggleDetails('uc5')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-5</div>
+                                <div class="uc-title">Issue Temporary Second Factor</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">MFA Admin</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc5">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Identity verification completed to appropriate LoA requirements; user lacks access to normal factors.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">Admin authorizes time-limited factors</div>
+                                        <div class="flow-step">System generates temporary credentials, expiry set</div>
+                                        <div class="flow-step">User authenticates using temporary factor</div>
+                                        <div class="flow-step">Auto-revocation on expiry; user prompted to re-enroll normal factor</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Manager attestation accepted for in-office scenario and remote scenario (video)</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Temporary factors not revoked</div>
+                                        <div class="exception-item">Session persists beyond policy</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RECOVERY SECTION -->
+            <div class="lifecycle-section">
+                <div class="section-header section-recovery" onclick="toggleSection('recovery')">
+                    <div class="section-icon">🔧</div>
+                    <div class="section-title">
+                        <div class="section-name">Recovery Phase</div>
+                        <div class="section-desc">Factor recovery and account restoration</div>
+                    </div>
+                    <div class="toggle-icon" id="toggle-recovery">▼</div>
+                </div>
+                
+                <div class="section-content" id="content-recovery">
+                    <div class="use-cases">
+                        <!-- UC-3 -->
+                        <div class="use-case-card uc-recovery" onclick="toggleDetails('uc3')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-3</div>
+                                <div class="uc-title">Recover Second Factor</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">MFA Admin</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc3">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Loss reported; identity strongly verified.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">Admin revokes old factors and flag accounts</div>
+                                        <div class="flow-step">Admin issues replacement token</div>
+                                        <div class="flow-step">User enrolls replacement; broker rebinds credentials</div>
+                                        <div class="flow-step">System logs recovery and notifies users</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">If remote only, make sure to achieve the targeted LoA</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Revocation race conditions</div>
+                                        <div class="exception-item">Old token used before disable</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-4 -->
+                        <div class="use-case-card uc-recovery" onclick="toggleDetails('uc4')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-4</div>
+                                <div class="uc-title">Recover First and Second Factor</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">MFA Admin</span>
+                                <span class="actor-tag">Identity Proofing Authority</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc4">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Full identity proofing per LoA requirement.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">Initiate full account recovery</div>
+                                        <div class="flow-step">Reset first factor; invalidate all second factors</div>
+                                        <div class="flow-step">Re-enroll first factor; reissue and enroll second factor(s)</div>
+                                        <div class="flow-step">Require step-up approval for privileged roles</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">If privileged, manager approval and dual administrators sign off</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Mismatch in proofing artifacts</div>
+                                        <div class="exception-item">Audit escalation</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-6 -->
+                        <div class="use-case-card uc-recovery" onclick="toggleDetails('uc6')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-6</div>
+                                <div class="uc-title">Revoke Second Factor</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">MFA Admin</span>
+                                <span class="actor-tag">End User (self-service)</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc6">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Active account; appropriate authorization.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">Initiate revocation via broker</div>
+                                        <div class="flow-step">Disassociate factors from account</div>
+                                        <div class="flow-step">Notify users and administrators; record audit trail with security controls (e.g., SIEM)</div>
+                                        <div class="flow-step">Update conditional access to block device attestation</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Self-service revocation allowed with notifications to admins</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Revocation fails due to replication delay</div>
+                                        <div class="exception-item">Enforce sign-out everywhere</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AUTHENTICATION SECTION -->
+            <div class="lifecycle-section">
+                <div class="section-header section-authentication" onclick="toggleSection('authentication')">
+                    <div class="section-icon">🔑</div>
+                    <div class="section-title">
+                        <div class="section-name">Authentication Phase</div>
+                        <div class="section-desc">Using MFA across different application types</div>
+                    </div>
+                    <div class="toggle-icon" id="toggle-authentication">▼</div>
+                </div>
+                
+                <div class="section-content" id="content-authentication">
+                    <div class="use-cases">
+                        <!-- UC-7 -->
+                        <div class="use-case-card uc-authentication" onclick="toggleDetails('uc7')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-7</div>
+                                <div class="uc-title">Authentication – Central Service</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc7">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        User has enrolled factor and valid first factor.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User accesses federated applications</div>
+                                        <div class="flow-step">Brokers evaluate conditional access</div>
+                                        <div class="flow-step">Prompt for second factor; user completes challenge</div>
+                                        <div class="flow-step">Broker issues tokens; app grants access</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Step-up triggered for sensitive action mid-session</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Network failure</div>
+                                        <div class="exception-item">Challenge timeout</div>
+                                        <div class="exception-item">Device attestation failure</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-8 -->
+                        <div class="use-case-card uc-authentication" onclick="toggleDetails('uc8')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-8</div>
+                                <div class="uc-title">Authentication – Local Application</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">Application</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc8">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Application integrated with standards or adapter.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">Application redirects to broker or invokes local FIDO2 API</div>
+                                        <div class="flow-step">User completes challenge; app receives assertion</div>
+                                        <div class="flow-step">Session established</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Legacy application uses proxy/adapter to translate to SAML/OIDC</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Network failure</div>
+                                        <div class="exception-item">Local API unsupported</div>
+                                        <div class="exception-item">Fallback blocked by policy</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-9 -->
+                        <div class="use-case-card uc-authentication" onclick="toggleDetails('uc9')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-9</div>
+                                <div class="uc-title">Authentication – Web Application</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">Entra ID</span>
+                                <span class="actor-tag">Web Application</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc9">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        Browser supported; cookies/session policy configured.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User navigates to web applications</div>
+                                        <div class="flow-step">Federation to Entra ID; conditional access applied</div>
+                                        <div class="flow-step">Second factor challenge; token issued</div>
+                                        <div class="flow-step">SSO downstream applications within a policy lifetime</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Step-up on privileged operation or data download</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Network failure</div>
+                                        <div class="exception-item">Session hijack attempt</div>
+                                        <div class="exception-item">Re-auth prompt enforced</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UC-10 -->
+                        <div class="use-case-card uc-authentication" onclick="toggleDetails('uc10')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-10</div>
+                                <div class="uc-title">Authentication – VPN</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">End User</span>
+                                <span class="actor-tag">VPN Gateway</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc10">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        VPN supports MFA integration.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User initiates a VPN connection</div>
+                                        <div class="flow-step">Gateway prompts a second factor (broker or RADIUS/SAML)</div>
+                                        <div class="flow-step">Upon success, the tunnel is established</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">High-risk login triggers step-up; deny if risk is unacceptable</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Network failure</div>
+                                        <div class="exception-item">Edge connectivity failure</div>
+                                        <div class="exception-item">Fall back denied (no SMS/voice)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- REVOCATION SECTION -->
+            <div class="lifecycle-section">
+                <div class="section-header section-revocation" onclick="toggleSection('revocation')">
+                    <div class="section-icon">🛡️</div>
+                    <div class="section-title">
+                        <div class="section-name">Privileged Access Phase</div>
+                        <div class="section-desc">High-security authentication for privileged operations</div>
+                    </div>
+                    <div class="toggle-icon" id="toggle-revocation">▼</div>
+                </div>
+                
+                <div class="section-content" id="content-revocation">
+                    <div class="use-cases">
+                        <!-- UC-11 -->
+                        <div class="use-case-card uc-revocation" onclick="toggleDetails('uc11')">
+                            <div class="uc-header">
+                                <div class="uc-number">UC-11</div>
+                                <div class="uc-title">Authentication – PAM</div>
+                            </div>
+                            <div class="uc-actors">
+                                <div class="actors-label">👥 ACTORS</div>
+                                <span class="actor-tag">Privileged User</span>
+                                <span class="actor-tag">PAM System</span>
+                                <span class="actor-tag">Entra ID</span>
+                            </div>
+                            <div class="expand-btn">Click to view details ↓</div>
+                            
+                            <div class="uc-details" id="uc11">
+                                <div class="detail-section">
+                                    <div class="detail-label">✅ Preconditions</div>
+                                    <div class="detail-content">
+                                        User in privileged role; compliant workstation.
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">🔄 Main Flow</div>
+                                    <div class="detail-content">
+                                        <div class="flow-step">User requests a privileged session</div>
+                                        <div class="flow-step">PAM requires step-up (LoA4), broker challenge</div>
+                                        <div class="flow-step">Session elevation granted with timeboxing and recording</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">↩️ Alternate Flow</div>
+                                    <div class="detail-content">
+                                        <div class="alternate-item">Dual control needed for break-glass scenarios</div>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <div class="detail-label">⚠️ Exceptions</div>
+                                    <div class="detail-content">
+                                        <div class="exception-item">Elevation denied due to device non-compliance</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleDetails(ucId) {
+            event.stopPropagation();
+            const details = document.getElementById(ucId);
+            details.classList.toggle('expanded');
+        }
+        
+        function toggleSection(sectionId) {
+            const content = document.getElementById('content-' + sectionId);
+            const toggle = document.getElementById('toggle-' + sectionId);
+            
+            content.classList.toggle('collapsed');
+            toggle.classList.toggle('collapsed');
+        }
+    </script>
+</body>
+</html>
